@@ -43,7 +43,7 @@ async function authenticate(req, _res, next) {
     const userId = toObjectId(payload.sub, 'sub');
     const user = await getCollection(COLLECTIONS.UTILISATEURS).findOne(
       { _id: userId },
-      { projection: { passwordHash: 0 } }
+      { projection: { motDePasse: 0 } }
     );
 
     if (!user) {

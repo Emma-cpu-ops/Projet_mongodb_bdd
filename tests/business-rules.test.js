@@ -71,7 +71,7 @@ test('Règles : pas de double inscription, capacité max respectée, suppression
     description: 'Cours complet sur les agrégations et index',
     categorie: 'Base de données',
     prix: 500,
-    duree: 30,
+    dureeHeures: 30,
     capaciteMax: 1,
     formateurId: formateur._id.toString(),
     dateDebut: '2026-01-10',
@@ -153,7 +153,7 @@ test('Règles : notation [0..20] par formateur propriétaire uniquement & confid
     description: 'Architecture Express et sécurité',
     categorie: 'Web',
     prix: 400,
-    duree: 20,
+    dureeHeures: 20,
     capaciteMax: 10,
     formateurId: formateur1._id.toString(),
     dateDebut: '2026-02-01',
@@ -173,10 +173,10 @@ test('Règles : notation [0..20] par formateur propriétaire uniquement & confid
     niveau: 'M1',
   });
 
-  const userEtu1 = { _id: new ObjectId(), role: ROLES.ETUDIANT, etudiantId: etu1._id };
-  const userEtu2 = { _id: new ObjectId(), role: ROLES.ETUDIANT, etudiantId: etu2._id };
-  const userForm1 = { _id: new ObjectId(), role: ROLES.FORMATEUR, formateurId: formateur1._id };
-  const userForm2 = { _id: new ObjectId(), role: ROLES.FORMATEUR, formateurId: formateur2._id };
+  const userEtu1 = { _id: new ObjectId(), role: ROLES.ETUDIANT, refId: etu1._id };
+  const userEtu2 = { _id: new ObjectId(), role: ROLES.ETUDIANT, refId: etu2._id };
+  const userForm1 = { _id: new ObjectId(), role: ROLES.FORMATEUR, refId: formateur1._id };
+  const userForm2 = { _id: new ObjectId(), role: ROLES.FORMATEUR, refId: formateur2._id };
 
   const insc = await inscriptionService.inscrire(
     { formationId: formation._id.toString() },

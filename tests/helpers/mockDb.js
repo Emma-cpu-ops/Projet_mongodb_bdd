@@ -129,6 +129,11 @@ class MockCollection {
     if (update.$set) {
       this.docs[index] = { ...this.docs[index], ...update.$set };
     }
+    if (update.$inc) {
+      for (const [k, v] of Object.entries(update.$inc)) {
+        this.docs[index][k] = (this.docs[index][k] || 0) + v;
+      }
+    }
     return { matchedCount: 1, modifiedCount: 1 };
   }
 

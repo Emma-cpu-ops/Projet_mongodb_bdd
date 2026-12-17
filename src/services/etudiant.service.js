@@ -1,5 +1,5 @@
 const { getCollection } = require('../config/db');
-const { COLLECTIONS, ROLES, STATUTS_UTILISATEUR } = require('../config/constants');
+const { COLLECTIONS, ROLES, STATUTS_ETUDIANT, NIVEAUX_ETUDIANT } = require('../config/constants');
 const AppError = require('../utils/AppError');
 const { toObjectId, sanitizeString } = require('../utils/security');
 const { validateEtudiantPayload, validateEnum } = require('../utils/validators');
@@ -12,10 +12,10 @@ async function listEtudiants(query = {}) {
   const filter = {};
 
   if (query.niveau) {
-    filter.niveau = sanitizeString(query.niveau);
+    filter.niveau = validateEnum(query.niveau, NIVEAUX_ETUDIANT, 'niveau');
   }
   if (query.statut) {
-    filter.statut = validateEnum(query.statut, STATUTS_UTILISATEUR, 'statut');
+    filter.statut = validateEnum(query.statut, STATUTS_ETUDIANT, 'statut');
   }
   if (query.q) {
     const regex = new RegExp(escapeRegex(sanitizeString(query.q, { escape: false })), 'i');
@@ -33,7 +33,7 @@ async function getEtudiantById(id, currentUser) {
 
   // Règle de gestion : un étudiant ne peut consulter que son propre profil
   if (currentUser.role === ROLES.ETUDIANT) {
-    if (!currentUser.etudiantId || !etudiantId.equals(currentUser.etudiantId)) {
+    if (!currentUser.refId || !etudiantId.equals(currentUser.refId)) {
       throw new AppError('Accès refusé : vous ne pouvez consulter que votre propre profil.', 403, 'FORBIDDEN');
     }
   }

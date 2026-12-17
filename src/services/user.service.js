@@ -16,7 +16,7 @@ async function listUsers(query = {}) {
   }
 
   return getCollection(COLLECTIONS.UTILISATEURS)
-    .find(filter, { projection: { passwordHash: 0 } })
+    .find(filter, { projection: { motDePasse: 0 } })
     .sort({ dateCreation: -1 })
     .toArray();
 }
@@ -30,22 +30,20 @@ async function createUser(body) {
     throw new AppError('Un utilisateur avec cet email existe déjà.', 409, 'EMAIL_ALREADY_EXISTS');
   }
 
-  const passwordHash = await bcrypt.hash(data.password, SALT_ROUNDS);
+  const motDePasse = await bcrypt.hash(data.password, SALT_ROUNDS);
   const doc = {
     nom: data.nom,
     prenom: data.prenom,
     email: data.email,
-    passwordHash,
+    motDePasse,
     role: data.role,
     statut: data.statut,
+    refId: data.refId || null,
     dateCreation: new Date(),
   };
 
-  if (data.etudiantId) doc.etudiantId = data.etudiantId;
-  if (data.formateurId) doc.formateurId = data.formateurId;
-
   const result = await usersCol.insertOne(doc);
-  const { passwordHash: _removed, ...safeDoc } = doc;
+  const { motDePasse: _removed, ...safeDoc } = doc;
   return { _id: result.insertedId, ...safeDoc };
 }
 
@@ -67,7 +65,7 @@ async function updateUserStatus(id, body) {
     throw new AppError('Utilisateur introuvable.', 404, 'NOT_FOUND');
   }
 
-  return usersCol.findOne({ _id: userId }, { projection: { passwordHash: 0 } });
+  return usersCol.findOne({ _id: userId }, { projection: { motDePasse: 0 } });
 }
 
 async function deleteUser(id, currentUserId) {

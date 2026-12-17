@@ -8,7 +8,7 @@ function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-const ALLOWED_SORT_FIELDS = ['prix', 'duree', 'dateDebut', 'titre', 'capaciteMax'];
+const ALLOWED_SORT_FIELDS = ['prix', 'dureeHeures', 'dateDebut', 'titre', 'capaciteMax'];
 
 async function listFormations(query = {}) {
   const filter = {};
@@ -65,6 +65,7 @@ async function createFormation(body) {
 
   const doc = {
     ...data,
+    nbInscrits: 0,
     dateCreation: new Date(),
   };
 
@@ -104,7 +105,7 @@ async function updateFormation(id, body) {
   if (data.capaciteMax !== undefined) {
     const nbInscrits = await getCollection(COLLECTIONS.INSCRIPTIONS).countDocuments({
       formationId,
-      statut: { $ne: STATUTS_INSCRIPTION.ANNULE },
+      statut: { $ne: STATUTS_INSCRIPTION.ANNULEE },
     });
     if (data.capaciteMax < nbInscrits) {
       throw new AppError(
@@ -133,7 +134,7 @@ async function deleteFormation(id) {
 
   const inscriptionsCount = await getCollection(COLLECTIONS.INSCRIPTIONS).countDocuments({
     formationId,
-    statut: { $ne: STATUTS_INSCRIPTION.ANNULE },
+    statut: { $ne: STATUTS_INSCRIPTION.ANNULEE },
   });
 
   if (inscriptionsCount > 0) {

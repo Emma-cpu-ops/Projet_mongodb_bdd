@@ -23,13 +23,13 @@ async function inscrire(body, currentUser) {
 
   let etudiantId;
   if (currentUser.role === ROLES.ETUDIANT) {
-    if (!currentUser.etudiantId) {
+    if (!currentUser.refId) {
       throw new AppError('Aucun profil étudiant associé à ce compte.', 403, 'FORBIDDEN');
     }
-    if (body.etudiantId && !toObjectId(body.etudiantId, 'etudiantId').equals(currentUser.etudiantId)) {
+    if (body.etudiantId && !toObjectId(body.etudiantId, 'etudiantId').equals(currentUser.refId)) {
       throw new AppError('Un étudiant ne peut s\'inscrire que pour lui-même.', 403, 'FORBIDDEN');
     }
-    etudiantId = currentUser.etudiantId;
+    etudiantId = currentUser.refId;
   } else {
     etudiantId = toObjectId(body.etudiantId, 'etudiantId');
   }
@@ -60,7 +60,7 @@ async function inscrire(body, currentUser) {
   const existing = await inscriptionsCol.findOne({
     etudiantId,
     formationId,
-    statut: { $ne: STATUTS_INSCRIPTION.ANNULE },
+    statut: { $ne: STATUTS_INSCRIPTION.ANNULEE },
   });
   if (existing) {
     throw new AppError(
@@ -73,7 +73,7 @@ async function inscrire(body, currentUser) {
   // Règle : respect de la capacité maximale de la formation
   const activeCount = await inscriptionsCol.countDocuments({
     formationId,
-    statut: { $ne: STATUTS_INSCRIPTION.ANNULE },
+    statut: { $ne: STATUTS_INSCRIPTION.ANNULEE },
   });
   if (activeCount >= formation.capaciteMax) {
     throw new AppError(
@@ -87,11 +87,15 @@ async function inscrire(body, currentUser) {
     etudiantId,
     formationId,
     dateInscription: new Date(),
-    statut: STATUTS_INSCRIPTION.INSCRIT,
+    statut: STATUTS_INSCRIPTION.ACTIVE,
     note: null,
   };
 
   const result = await inscriptionsCol.insertOne(doc);
+  await getCollection(COLLECTIONS.FORMATIONS).updateOne(
+    { _id: formationId },
+    { $inc: { nbInscrits: 1 } }
+  );
   return { _id: result.insertedId, ...doc };
 }
 
@@ -112,16 +116,16 @@ async function listInscriptions(query = {}, currentUser) {
   }
 
   if (currentUser.role === ROLES.ETUDIANT) {
-    if (!currentUser.etudiantId) {
+    if (!currentUser.refId) {
       throw new AppError('Aucun profil étudiant associé à ce compte.', 403, 'FORBIDDEN');
     }
-    filter.etudiantId = currentUser.etudiantId;
+    filter.etudiantId = currentUser.refId;
   } else if (currentUser.role === ROLES.FORMATEUR) {
-    if (!currentUser.formateurId) {
+    if (!currentUser.refId) {
       throw new AppError('Aucun profil formateur associé à ce compte.', 403, 'FORBIDDEN');
     }
     const mesFormations = await getCollection(COLLECTIONS.FORMATIONS)
-      .find({ formateurId: currentUser.formateurId }, { projection: { _id: 1 } })
+      .find({ formateurId: currentUser.refId }, { projection: { _id: 1 } })
       .toArray();
     const formationIds = mesFormations.map((f) => f._id);
 
@@ -162,7 +166,7 @@ async function annulerInscription(id, currentUser) {
   }
 
   if (currentUser.role === ROLES.ETUDIANT) {
-    if (!currentUser.etudiantId || !inscription.etudiantId.equals(currentUser.etudiantId)) {
+    if (!currentUser.refId || !inscription.etudiantId.equals(currentUser.refId)) {
       throw new AppError(
         'Accès refusé : vous ne pouvez annuler que vos propres inscriptions.',
         403,
@@ -171,10 +175,10 @@ async function annulerInscription(id, currentUser) {
     }
   }
 
-  if (inscription.statut === STATUTS_INSCRIPTION.ANNULE) {
+  if (inscription.statut === STATUTS_INSCRIPTION.ANNULEE) {
     throw new AppError('Cette inscription est déjà annulée.', 409, 'ALREADY_CANCELLED');
   }
-  if (inscription.statut === STATUTS_INSCRIPTION.TERMINE) {
+  if (inscription.statut === STATUTS_INSCRIPTION.TERMINEE) {
     throw new AppError(
       'Impossible d\'annuler une inscription déjà terminée.',
       409,
@@ -184,7 +188,11 @@ async function annulerInscription(id, currentUser) {
 
   await inscriptionsCol.updateOne(
     { _id: inscriptionId },
-    { $set: { statut: STATUTS_INSCRIPTION.ANNULE, dateAnnulation: new Date() } }
+    { $set: { statut: STATUTS_INSCRIPTION.ANNULEE, dateAnnulation: new Date() } }
+  );
+  await getCollection(COLLECTIONS.FORMATIONS).updateOne(
+    { _id: inscription.formationId },
+    { $inc: { nbInscrits: -1 } }
   );
 
   return inscriptionsCol.findOne({ _id: inscriptionId });
@@ -206,7 +214,7 @@ async function attribuerNote(id, body, currentUser) {
     throw new AppError('Inscription introuvable.', 404, 'NOT_FOUND');
   }
 
-  if (inscription.statut === STATUTS_INSCRIPTION.ANNULE) {
+  if (inscription.statut === STATUTS_INSCRIPTION.ANNULEE) {
     throw new AppError(
       'Impossible d\'attribuer une note à une inscription annulée.',
       409,
@@ -215,13 +223,13 @@ async function attribuerNote(id, body, currentUser) {
   }
 
   if (currentUser.role === ROLES.FORMATEUR) {
-    if (!currentUser.formateurId) {
+    if (!currentUser.refId) {
       throw new AppError('Aucun profil formateur associé à ce compte.', 403, 'FORBIDDEN');
     }
     const formation = await getCollection(COLLECTIONS.FORMATIONS).findOne({
       _id: inscription.formationId,
     });
-    if (!formation || !formation.formateurId.equals(currentUser.formateurId)) {
+    if (!formation || !formation.formateurId.equals(currentUser.refId)) {
       throw new AppError(
         'Accès refusé : un formateur ne peut noter que les étudiants inscrits à ses propres formations.',
         403,
@@ -235,8 +243,8 @@ async function attribuerNote(id, body, currentUser) {
     {
       $set: {
         note,
-        statut: STATUTS_INSCRIPTION.TERMINE,
-        dateNotation: new Date(),
+        statut: STATUTS_INSCRIPTION.TERMINEE,
+        dateNote: new Date(),
       },
     }
   );
@@ -252,7 +260,7 @@ async function getMoyenneEtudiant(etudiantIdParam, currentUser) {
   const etudiantId = toObjectId(etudiantIdParam, 'etudiantId');
 
   if (currentUser.role === ROLES.ETUDIANT) {
-    if (!currentUser.etudiantId || !etudiantId.equals(currentUser.etudiantId)) {
+    if (!currentUser.refId || !etudiantId.equals(currentUser.refId)) {
       throw new AppError(
         'Accès refusé : vous ne pouvez consulter que votre propre moyenne.',
         403,
@@ -264,7 +272,7 @@ async function getMoyenneEtudiant(etudiantIdParam, currentUser) {
   const inscriptions = await getCollection(COLLECTIONS.INSCRIPTIONS)
     .find({
       etudiantId,
-      statut: { $ne: STATUTS_INSCRIPTION.ANNULE },
+      statut: { $ne: STATUTS_INSCRIPTION.ANNULEE },
       note: { $ne: null },
     })
     .toArray();
