@@ -8,13 +8,30 @@ Application web développée en **JavaScript (Node.js / Express)** avec **MongoD
 
 - **Node.js** (v18+ recommandé, testé avec v20)
 - **npm**
-- **MongoDB** (`mongod` en local ou MongoDB Atlas)
+- **MongoDB Community Server** (`mongod` en local sur le port `27017`)
+- **`mongosh`** (shell MongoDB) pour exécuter les scripts de la partie Base de données
 
 ---
 
-## Installation
+## Installation et peuplement de la base (Étudiant 1)
 
-1. Se placer dans le dossier du projet et installer les dépendances :
+1. Créer les collections, validateurs `$jsonSchema`, index et peupler la base `ecole_formation` :
+   ```bash
+   cd db
+   ./run_all.sh
+   ```
+   *(Exécute `01_schema_indexes.js`, `02_seed.js` et `06_verification.js` : 100 étudiants, 20 formateurs, 30 formations, 250 inscriptions, 121 comptes).*
+
+2. Comptes de démonstration créés par le seed :
+   - **Admin** : `admin@ecole.fr` / `Admin123!`
+   - **Formateur** : `lucas.bernard.f1@ecole.fr` / `Formateur123!`
+   - **Étudiant** : `sarah.guerin.e1@etu.ecole.fr` / `Etudiant123!`
+
+---
+
+## Installation et lancement du Backend (Étudiant 2)
+
+1. Revenir à la racine du projet et installer les dépendances :
    ```bash
    npm install
    ```
@@ -23,20 +40,16 @@ Application web développée en **JavaScript (Node.js / Express)** avec **MongoD
    ```bash
    cp .env.example .env
    ```
-   Adapter si besoin `MONGODB_URI`, `MONGODB_DB_NAME` et `JWT_SECRET`.
 
----
-
-## Lancement
-
-- **Mode développement** (rechargement automatique) :
-  ```bash
-  npm run dev
-  ```
-- **Mode production** :
-  ```bash
-  npm start
-  ```
+3. Démarrer le serveur :
+   - **Mode développement** :
+     ```bash
+     npm run dev
+     ```
+   - **Mode production** :
+     ```bash
+     npm start
+     ```
 
 Le serveur démarre par défaut sur `http://localhost:3000`.
 
@@ -44,7 +57,7 @@ Le serveur démarre par défaut sur `http://localhost:3000`.
 
 ## Tests automatisés
 
-Les tests couvrent la sécurité (anti-XSS, anti-injection NoSQL, validation), l'authentification JWT/RBAC et les règles de gestion métier (sans nécessiter de serveur MongoDB actif grâce à un mock en mémoire) :
+Les tests couvrent la sécurité (anti-XSS, anti-injection NoSQL, validation), l'authentification JWT/RBAC et les règles de gestion métier :
 
 ```bash
 npm test
@@ -52,10 +65,11 @@ npm test
 
 ---
 
-## Architecture du projet (Backend - Étudiant 2)
+## Architecture du projet
 
 ```text
 ├── server.js                  # Point d'entrée (connexion MongoDB + serveur HTTP)
+├── db/                        # Scripts MongoDB (schéma, index, seed, agrégations)
 ├── src/
 │   ├── app.js                 # Configuration Express (Helmet, CORS, RateLimit, routes)
 │   ├── config/                # Variables d'environnement, connexion DB, constantes
@@ -66,18 +80,6 @@ npm test
 │   └── utils/                 # AppError, escapeHtml (XSS), validateurs
 └── tests/                     # Tests unitaires et d'intégration (node --test)
 ```
-
----
-
-## Rôles et Sécurité
-
-- **Rôles** : `admin`, `formateur`, `etudiant`
-- **Authentification** : JWT stocké en cookie `httpOnly` (`sameSite: lax`) et accepté en header `Authorization: Bearer <token>`.
-- **Mots de passe** : chiffrés avec `bcryptjs` (12 salt rounds).
-- **Sécurité** :
-  - Protection HTTP via `helmet` et limitation de débit (`express-rate-limit`).
-  - Protection anti-XSS via `escapeHtml()` (équivalent JS de `htmlspecialchars()`).
-  - Protection anti-injection NoSQL via filtrage des opérateurs `$` et `.` (`sanitizeNoSql`) et validation stricte des `ObjectId`.
 
 ---
 
