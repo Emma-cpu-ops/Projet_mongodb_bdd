@@ -2,11 +2,12 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const { getCollection } = require('../config/db');
-const { COLLECTIONS, ROLES, STATUTS_UTILISATEUR } = require('../config/constants');
+const { COLLECTIONS, ROLES, STATUTS_UTILISATEUR, NIVEAUX_ETUDIANT } = require('../config/constants');
 const AppError = require('../utils/AppError');
 const {
   validateEmail,
   validatePassword,
+  validateEnum,
   assertNonEmptyString,
 } = require('../utils/validators');
 
@@ -25,7 +26,7 @@ function signToken(user) {
 }
 
 function sanitizeUserOutput(user) {
-  const { passwordHash, ...safeUser } = user;
+  const { motDePasse, ...safeUser } = user;
   return safeUser;
 }
 
@@ -39,8 +40,8 @@ async function register(body) {
   const nom = assertNonEmptyString(body.nom, 'nom', { min: 2, max: 100 });
   const prenom = assertNonEmptyString(body.prenom, 'prenom', { min: 2, max: 100 });
   const niveau = body.niveau
-    ? assertNonEmptyString(body.niveau, 'niveau', { min: 1, max: 50 })
-    : 'Master 1';
+    ? validateEnum(body.niveau, NIVEAUX_ETUDIANT, 'niveau')
+    : NIVEAUX_ETUDIANT.M1;
 
   const usersCol = getCollection(COLLECTIONS.UTILISATEURS);
   const etudiantsCol = getCollection(COLLECTIONS.ETUDIANTS);
@@ -64,15 +65,15 @@ async function register(body) {
     etudiant = { _id: etuResult.insertedId, ...etudiantDoc };
   }
 
-  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+  const motDePasse = await bcrypt.hash(password, SALT_ROUNDS);
   const userDoc = {
     nom,
     prenom,
     email,
-    passwordHash,
+    motDePasse,
     role: ROLES.ETUDIANT,
     statut: STATUTS_UTILISATEUR.ACTIF,
-    etudiantId: etudiant._id,
+    refId: etudiant._id,
     dateCreation: new Date(),
   };
 
@@ -102,7 +103,7 @@ async function login(body) {
     throw new AppError('Identifiants invalides.', 401, 'INVALID_CREDENTIALS');
   }
 
-  const isPasswordValid = await bcrypt.compare(body.password, user.passwordHash);
+  const isPasswordValid = await bcrypt.compare(body.password, user.motDePasse);
   if (!isPasswordValid) {
     throw new AppError('Identifiants invalides.', 401, 'INVALID_CREDENTIALS');
   }
@@ -138,7 +139,7 @@ async function changePassword(userId, body) {
     throw new AppError('Utilisateur introuvable.', 404, 'NOT_FOUND');
   }
 
-  const isValid = await bcrypt.compare(body.currentPassword, user.passwordHash);
+  const isValid = await bcrypt.compare(body.currentPassword, user.motDePasse);
   if (!isValid) {
     throw new AppError('Le mot de passe actuel est incorrect.', 401, 'INVALID_CREDENTIALS');
   }
@@ -146,7 +147,7 @@ async function changePassword(userId, body) {
   const newHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
   await usersCol.updateOne(
     { _id: userId },
-    { $set: { passwordHash: newHash, dateModification: new Date() } }
+    { $set: { motDePasse: newHash, dateModification: new Date() } }
   );
 }
 

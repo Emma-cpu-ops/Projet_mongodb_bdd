@@ -59,7 +59,7 @@ test('Authentification : register, login, cookie httpOnly, /me et protection des
   });
   assert.equal(reg.status, 201);
   assert.equal(reg.data.data.user.role, ROLES.ETUDIANT);
-  assert.equal(reg.data.data.user.passwordHash, undefined);
+  assert.equal(reg.data.data.user.motDePasse, undefined);
 
   const setCookie = reg.headers.get('set-cookie');
   assert.ok(setCookie && setCookie.includes('HttpOnly'));

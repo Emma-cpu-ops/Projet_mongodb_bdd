@@ -3,6 +3,8 @@ const { sanitizeString, toObjectId } = require('./security');
 const {
   ROLES,
   STATUTS_UTILISATEUR,
+  STATUTS_ETUDIANT,
+  NIVEAUX_ETUDIANT,
   STATUTS_FORMATION,
   STATUTS_INSCRIPTION,
   NOTE_MIN,
@@ -110,12 +112,12 @@ function validateEtudiantPayload(body, { partial = false } = {}) {
     data.email = validateEmail(body.email);
   }
   if (!partial || body.niveau !== undefined) {
-    data.niveau = assertNonEmptyString(body.niveau, 'niveau', { min: 1, max: 50 });
+    data.niveau = validateEnum(body.niveau, NIVEAUX_ETUDIANT, 'niveau');
   }
   if (body.statut !== undefined) {
-    data.statut = validateEnum(body.statut, STATUTS_UTILISATEUR, 'statut');
+    data.statut = validateEnum(body.statut, STATUTS_ETUDIANT, 'statut');
   } else if (!partial) {
-    data.statut = STATUTS_UTILISATEUR.ACTIF;
+    data.statut = STATUTS_ETUDIANT.ACTIF;
   }
   return data;
 }
@@ -156,8 +158,9 @@ function validateFormationPayload(body, { partial = false } = {}) {
   if (!partial || body.prix !== undefined) {
     data.prix = validateNumber(body.prix, 'prix', { min: 0, max: 100000 });
   }
-  if (!partial || body.duree !== undefined) {
-    data.duree = validateNumber(body.duree, 'duree', { min: 1, max: 5000, integer: true });
+  if (!partial || body.dureeHeures !== undefined || body.duree !== undefined) {
+    const dureeVal = body.dureeHeures !== undefined ? body.dureeHeures : body.duree;
+    data.dureeHeures = validateNumber(dureeVal, 'dureeHeures', { min: 1, max: 5000, integer: true });
   }
   if (!partial || body.capaciteMax !== undefined) {
     data.capaciteMax = validateNumber(body.capaciteMax, 'capaciteMax', { min: 1, max: 1000, integer: true });
@@ -198,11 +201,8 @@ function validateUserCreatePayload(body) {
     statut: body.statut ? validateEnum(body.statut, STATUTS_UTILISATEUR, 'statut') : STATUTS_UTILISATEUR.ACTIF,
   };
 
-  if (body.etudiantId !== undefined) {
-    data.etudiantId = toObjectId(body.etudiantId, 'etudiantId');
-  }
-  if (body.formateurId !== undefined) {
-    data.formateurId = toObjectId(body.formateurId, 'formateurId');
+  if (body.refId !== undefined && body.refId !== null) {
+    data.refId = toObjectId(body.refId, 'refId');
   }
 
   return data;
