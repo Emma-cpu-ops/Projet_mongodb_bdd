@@ -18,6 +18,7 @@ import UtilisateursList from './pages/utilisateurs/UtilisateursList';
 import MesInscriptions from './pages/etudiant/MesInscriptions';
 import MesNotes from './pages/etudiant/MesNotes';
 import MesFormations from './pages/formateur/MesFormations';
+import CalendrierFormations from './pages/calendrier/CalendrierFormations';
 
 function ErrorPage({ code, text }) {
   return (
@@ -37,9 +38,10 @@ export default function App() {
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route index element={<Dashboard />} />
 
-        {/* Catalogue : accessible à tous les rôles connectés */}
+        {/* Catalogue et calendrier : accessibles à tous les rôles connectés */}
         <Route path="formations" element={<FormationsList />} />
         <Route path="formations/:id" element={<FormationDetail />} />
+        <Route path="calendrier" element={<CalendrierFormations />} />
 
         {/* Administrateur */}
         <Route element={<ProtectedRoute roles={['admin']} />}>

@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext';
 import { ConfirmModal, EmptyState, ErrorAlert, Loader, PageHeader, Pagination, StatusBadge } from '../../components/ui';
 import { NIVEAUX } from '../../utils/constants';
 import { formatDate } from '../../utils/format';
+import { exportToCsv, exportToPdf } from '../../utils/export';
 
 export default function EtudiantsList() {
   const toast = useToast();
@@ -38,10 +39,33 @@ export default function EtudiantsList() {
     }
   };
 
+  const handleExportCsv = async () => {
+    try {
+      const res = await etudiantService.list({ search: q, niveau, statut, page: 1, limit: 500 });
+      exportToCsv('etudiants', [
+        { label: 'Nom', value: (r) => r.nom },
+        { label: 'Prénom', value: (r) => r.prenom },
+        { label: 'Email', value: (r) => r.email },
+        { label: 'Niveau', value: (r) => r.niveau },
+        { label: 'Statut', value: (r) => r.statut },
+        { label: 'Date création', value: (r) => formatDate(r.dateCreation) },
+      ], res.data);
+      toast.success('Export CSV généré.');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
   return (
     <>
       <PageHeader title="Étudiants" subtitle="Gestion des étudiants inscrits sur la plateforme" icon="people">
-        <Link to="/etudiants/nouveau" className="btn btn-primary"><i className="bi bi-plus-lg me-1" />Ajouter un étudiant</Link>
+        <button type="button" className="btn btn-outline-secondary btn-sm" onClick={handleExportCsv}>
+          <i className="bi bi-file-earmark-spreadsheet me-1" />CSV
+        </button>
+        <button type="button" className="btn btn-outline-secondary btn-sm" onClick={exportToPdf}>
+          <i className="bi bi-printer me-1" />PDF
+        </button>
+        <Link to="/etudiants/nouveau" className="btn btn-primary btn-sm"><i className="bi bi-plus-lg me-1" />Ajouter</Link>
       </PageHeader>
 
       <div className="card border-0 shadow-sm">

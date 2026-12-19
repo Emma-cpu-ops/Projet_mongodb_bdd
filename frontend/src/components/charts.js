@@ -4,18 +4,17 @@ import {
 } from 'chart.js';
 
 ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
-ChartJS.defaults.font.family = "'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
-ChartJS.defaults.color = '#6e6a85';
-ChartJS.defaults.borderColor = '#efebf8';
-ChartJS.defaults.plugins.tooltip.backgroundColor = '#2e1065';
+ChartJS.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+ChartJS.defaults.color = '#6b7280';
+ChartJS.defaults.borderColor = '#f3f4f6';
+ChartJS.defaults.plugins.tooltip.backgroundColor = '#111827';
 ChartJS.defaults.plugins.tooltip.padding = 10;
-ChartJS.defaults.plugins.tooltip.cornerRadius = 8;
+ChartJS.defaults.plugins.tooltip.cornerRadius = 6;
 
-// Palette du thème « violet moderne » (le violet en premier, puis des couleurs vives qui s'accordent avec lui)
-export const PALETTE = ['#7c3aed', '#ec4899', '#f59e0b', '#06b6d4', '#10b981', '#a855f7', '#f43f5e', '#6366f1'];
+// Palette émeraude / charbon / sarcelle / ambre
+export const PALETTE = ['#059669', '#111827', '#0284c7', '#d97706', '#6b7280', '#0d9488', '#dc2626', '#4b5563'];
 
-// Couleurs des notes, identiques à celles des badges
-export const NOTE_COLORS = { bonne: '#10b981', moyenne: '#7c3aed', faible: '#f43f5e' };
+export const NOTE_COLORS = { bonne: '#059669', moyenne: '#0284c7', faible: '#dc2626' };
 
 export const barOptions = (horizontal = false) => ({
   indexAxis: horizontal ? 'y' : 'x',

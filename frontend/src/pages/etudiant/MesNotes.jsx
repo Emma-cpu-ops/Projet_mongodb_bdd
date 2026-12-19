@@ -4,6 +4,7 @@ import { useApi } from '../../hooks/useApi';
 import { EmptyState, ErrorAlert, Loader, NoteBadge, PageHeader, StatCard } from '../../components/ui';
 import { barOptions, NOTE_COLORS } from '../../components/charts';
 import { formatDate, formatNote } from '../../utils/format';
+import { exportToCsv, exportToPdf } from '../../utils/export';
 
 export default function MesNotes() {
   const { data, loading, error, reload } = useApi(() => meService.notes(), []);
@@ -13,9 +14,35 @@ export default function MesNotes() {
   const { notes, moyenne } = data;
   const best = notes.length ? Math.max(...notes.map((n) => n.note)) : null;
 
+  const handleExportCsv = () => {
+    exportToCsv('releve_notes', [
+      { label: 'Formation', value: (n) => n.formation?.titre || '' },
+      { label: 'Catégorie', value: (n) => n.formation?.categorie || '' },
+      { label: 'Début', value: (n) => formatDate(n.formation?.dateDebut) },
+      { label: 'Fin', value: (n) => formatDate(n.formation?.dateFin) },
+      { label: 'Note /20', value: (n) => n.note },
+    ], notes);
+  };
+
   return (
     <>
-      <PageHeader title="Mes notes" subtitle="Seules vos propres notes sont visibles ici." icon="award" />
+      <div className="print-only mb-3">
+        <h2 className="h4 mb-1">Relevé de notes — École+</h2>
+        <div className="small text-muted">Moyenne générale : {formatNote(moyenne)} · Édité le {formatDate(new Date().toISOString())}</div>
+        <hr />
+      </div>
+      <PageHeader title="Mes notes" subtitle="Seules vos propres notes sont visibles ici." icon="award">
+        {notes.length > 0 && (
+          <>
+            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={handleExportCsv}>
+              <i className="bi bi-file-earmark-spreadsheet me-1" />Export CSV
+            </button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={exportToPdf}>
+              <i className="bi bi-file-earmark-pdf me-1" />Relevé PDF
+            </button>
+          </>
+        )}
+      </PageHeader>
 
       <div className="row g-3 mb-3">
         <div className="col-md-4"><StatCard icon="award" label="Moyenne générale" value={formatNote(moyenne)} /></div>

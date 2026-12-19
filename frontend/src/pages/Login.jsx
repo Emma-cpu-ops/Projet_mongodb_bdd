@@ -7,7 +7,7 @@ import { getDemoAccounts, resetMockDb } from '../api/mock/server';
 import { EMAIL_RE } from '../utils/validation';
 
 const SEED_ACCOUNTS = [
-  { role: 'admin', label: 'Administrateur', email: 'admin@ecole.fr', password: 'Admin123!' },
+  { role: 'admin', label: 'Admin', email: 'admin@ecole.fr', password: 'Admin123!' },
   { role: 'formateur', label: 'Formateur', email: 'lucas.bernard.f1@ecole.fr', password: 'Formateur123!' },
   { role: 'etudiant', label: 'Étudiant', email: 'sarah.guerin.e1@etu.ecole.fr', password: 'Etudiant123!' },
 ];
@@ -22,7 +22,6 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPwd, setShowPwd] = useState(false);
-  // Mode démo : comptes générés dans le navigateur. Mode backend : comptes créés par db/02_seed.js
   const demo = USE_MOCK ? getDemoAccounts() : SEED_ACCOUNTS;
 
   if (user) return <Navigate to="/" replace />;
@@ -41,7 +40,7 @@ export default function Login() {
     setError('');
     try {
       const u = await login(values.email.trim(), values.password);
-      toast.success(`Bienvenue ${u.prenom} !`);
+      toast.success(`Bienvenue ${u.prenom}.`);
       navigate(location.state?.from?.pathname || '/', { replace: true });
     } catch (err) {
       setError(err.message);
@@ -51,70 +50,132 @@ export default function Login() {
   };
 
   return (
-    <div className="login-bg d-flex align-items-center justify-content-center p-3">
-      <div className="card border-0 shadow-lg" style={{ maxWidth: 440, width: '100%' }}>
-        <div className="card-body p-4 p-md-5">
-          <div className="text-center mb-4">
-            <div className="display-6 text-primary"><i className="bi bi-mortarboard-fill" /></div>
-            <h1 className="h4 fw-bold mb-1">École+</h1>
-            <p className="text-muted mb-0">Connectez-vous à votre espace</p>
+    <div className="login-shell">
+      <div className="login-visual">
+        <img src="/login-campus.jpg" alt="Bibliothèque universitaire École+" />
+        <div className="login-visual-overlay">
+          <div className="d-inline-flex align-items-center gap-2 fw-semibold fs-5">
+            <span
+              className="d-inline-flex align-items-center justify-content-center rounded-2"
+              style={{ width: 34, height: 34, background: 'rgba(17,24,39,0.8)', color: '#34d399' }}
+            >
+              <i className="bi bi-mortarboard" />
+            </span>
+            <span>École+</span>
           </div>
 
-          {error && <div className="alert alert-danger py-2"><i className="bi bi-x-circle me-2" />{error}</div>}
+          <div className="login-visual-caption">
+            <h2 className="h2 fw-semibold text-white mb-2" style={{ lineHeight: 1.22, letterSpacing: '-0.02em' }}>
+              Toutes vos formations, inscriptions et évaluations au même endroit.
+            </h2>
+            <p className="mb-0" style={{ color: 'rgba(255,255,255,0.82)', fontSize: '0.96rem' }}>
+              Espace dédié aux administrateurs, formateurs et étudiants.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <main className="login-main">
+        <div className="login-panel">
+          <div className="d-lg-none d-inline-flex align-items-center gap-2 fw-semibold mb-4">
+            <span className="brand-mark"><i className="bi bi-mortarboard" /></span>
+            <span>École+</span>
+          </div>
+
+          <h1 className="h3 fw-semibold mb-1" style={{ letterSpacing: '-0.025em' }}>Connexion</h1>
+          <p className="text-muted small mb-4">
+            Saisissez vos identifiants pour accéder à votre espace.
+          </p>
+
+          {error && (
+            <div className="alert alert-danger py-2 small">
+              <i className="bi bi-exclamation-circle me-2" />
+              {error}
+            </div>
+          )}
 
           <form onSubmit={onSubmit} noValidate>
             <div className="mb-3">
-              <label className="form-label" htmlFor="email">Email</label>
-              <input id="email" name="email" type="email" autoComplete="username"
+              <label className="form-label" htmlFor="email">Adresse email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="username"
                 className={`form-control ${errors.email ? 'is-invalid' : ''}`}
-                value={values.email} onChange={onChange} placeholder="prenom.nom@ecole.fr" />
+                value={values.email}
+                onChange={onChange}
+                placeholder="prenom.nom@ecole.fr"
+              />
               <div className="invalid-feedback">{errors.email}</div>
             </div>
+
             <div className="mb-4">
               <label className="form-label" htmlFor="password">Mot de passe</label>
               <div className="input-group has-validation">
-                <input id="password" name="password" type={showPwd ? 'text' : 'password'} autoComplete="current-password"
+                <input
+                  id="password"
+                  name="password"
+                  type={showPwd ? 'text' : 'password'}
+                  autoComplete="current-password"
                   className={`form-control ${errors.password ? 'is-invalid' : ''}`}
-                  value={values.password} onChange={onChange} />
-                <button type="button" className="btn btn-outline-secondary" onClick={() => setShowPwd((s) => !s)}
-                  aria-label={showPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}>
+                  value={values.password}
+                  onChange={onChange}
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={() => setShowPwd((s) => !s)}
+                  aria-label={showPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                >
                   <i className={`bi bi-eye${showPwd ? '-slash' : ''}`} />
                 </button>
                 <div className="invalid-feedback">{errors.password}</div>
               </div>
             </div>
-            <button className="btn btn-primary w-100 py-2" disabled={loading}>
+
+            <button className="btn btn-primary w-100 py-2 fw-semibold" disabled={loading}>
               {loading && <span className="spinner-border spinner-border-sm me-2" />}
               Se connecter
             </button>
           </form>
 
-          {/* Comptes de connexion : affichés seulement en mode démo (VITE_USE_MOCK=true) */}
-          {USE_MOCK && (
-          <div className="mt-4 pt-3 border-top">
-              <div className="small text-muted mb-2">
-                <i className="bi bi-info-circle me-1" />
-                {USE_MOCK ? 'Comptes de démonstration (données fictives)' : 'Comptes de la base MongoDB (db/02_seed.js)'}
-              </div>
-              <div className="d-grid gap-2">
-                {demo.map((a) => (
-                  <button key={a.role} type="button" className="btn btn-sm btn-light text-start"
-                    onClick={() => { setValues({ email: a.email, password: a.password }); setErrors({}); setError(''); }}>
-                    <strong>{a.label}</strong>
-                    <span className="d-block small text-muted text-truncate">{a.email} / {a.password}</span>
-                  </button>
-                ))}
-              </div>
-              {USE_MOCK && (
-                <button type="button" className="btn btn-link btn-sm px-0 mt-2"
-                  onClick={() => { resetMockDb(); toast.info('Données de démonstration réinitialisées.'); }}>
-                  Réinitialiser les données de démo
-                </button>
-              )}
+          <div className="mt-4 pt-4 border-top">
+            <div className="small text-muted mb-2">
+              {USE_MOCK ? 'Comptes de démonstration (mode local)' : 'Accès rapide (comptes de test)'}
             </div>
-          )}
+            <div className="d-grid gap-2" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+              {demo.map((a) => (
+                <button
+                  key={a.role}
+                  type="button"
+                  className="demo-pill text-center"
+                  onClick={() => {
+                    setValues({ email: a.email, password: a.password });
+                    setErrors({});
+                    setError('');
+                  }}
+                >
+                  {a.label}
+                </button>
+              ))}
+            </div>
+            {USE_MOCK && (
+              <button
+                type="button"
+                className="btn btn-link btn-sm px-0 mt-2"
+                onClick={() => {
+                  resetMockDb();
+                  toast.info('Données de démonstration réinitialisées.');
+                }}
+              >
+                Réinitialiser les données de démo
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

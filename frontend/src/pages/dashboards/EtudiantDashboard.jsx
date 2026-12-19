@@ -28,15 +28,15 @@ export default function EtudiantDashboard() {
         <Link to="/formations" className="btn btn-primary"><i className="bi bi-search me-1" />Trouver une formation</Link>
       </PageHeader>
 
-      <div className="row g-3 mb-4">
+      <div className="row g-4 mb-4">
         <div className="col-6 col-lg-3"><StatCard icon="card-checklist" label="Inscriptions actives" value={actives.length} /></div>
         <div className="col-6 col-lg-3"><StatCard icon="calendar-event" label="Formations à venir" value={aVenir.length} color="warning" /></div>
         <div className="col-6 col-lg-3"><StatCard icon="journal-check" label="Notes reçues" value={notes.length} color="success" /></div>
         <div className="col-6 col-lg-3"><StatCard icon="award" label="Moyenne générale" value={formatNote(moyenne)} color="info" /></div>
       </div>
 
-      <div className="card border-0 shadow-sm">
-        <div className="card-body">
+      <div className="card">
+        <div className="card-body p-4">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h2 className="h6 fw-semibold mb-0">Prochaines formations</h2>
             <Link to="/mes-inscriptions" className="small">Voir toutes mes inscriptions →</Link>

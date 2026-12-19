@@ -24,7 +24,7 @@ export default function FormateurDashboard() {
     <>
       <PageHeader title={`Bonjour ${user.prenom || user.nom}`} subtitle="Suivi de vos formations et de vos étudiants" icon="easel" />
 
-      <div className="row g-3 mb-3">
+      <div className="row g-4 mb-4">
         <div className="col-6 col-lg-3"><StatCard icon="journal-bookmark" label="Mes formations" value={formations.length} /></div>
         <div className="col-6 col-lg-3"><StatCard icon="door-open" label="Ouvertes ou en cours" value={enCours} color="success" /></div>
         <div className="col-6 col-lg-3"><StatCard icon="people" label="Étudiants inscrits" value={totalInscrits} color="warning" /></div>
@@ -34,11 +34,11 @@ export default function FormateurDashboard() {
       {formations.length === 0 ? (
         <EmptyState icon="journal-x" text="Aucune formation ne vous est attribuée pour le moment." />
       ) : (
-        <div className="row g-3">
+        <div className="row g-4">
           <div className="col-lg-6">
-            <div className="card border-0 shadow-sm h-100">
-              <div className="card-body">
-                <h2 className="h6 fw-semibold mb-3">Moyenne par formation</h2>
+            <div className="card h-100">
+              <div className="card-body p-4">
+                <h2 className="h6 fw-semibold mb-4">Moyenne par formation</h2>
                 <div className="chart-box">
                   <Bar
                     data={{
@@ -52,9 +52,9 @@ export default function FormateurDashboard() {
             </div>
           </div>
           <div className="col-lg-6">
-            <div className="card border-0 shadow-sm h-100">
-              <div className="card-body">
-                <h2 className="h6 fw-semibold mb-3">Mes formations</h2>
+            <div className="card h-100">
+              <div className="card-body p-4">
+                <h2 className="h6 fw-semibold mb-4">Mes formations</h2>
                 <ul className="list-group list-group-flush">
                   {formations.map((f) => (
                     <li key={f._id} className="list-group-item d-flex justify-content-between align-items-center px-0">

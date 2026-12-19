@@ -1,96 +1,73 @@
-# Plateforme de Gestion de Formations (Master 1 - MongoDB)
+# École+ — Plateforme de Gestion de Formations (Master 1 MongoDB)
 
-Application web développée en **JavaScript (Node.js / Express)** avec **MongoDB** permettant de gérer une plateforme de formation en ligne : utilisateurs, étudiants, formateurs, formations, inscriptions, notes et statistiques.
+Application web complète développée en **JavaScript** (**MongoDB** · **Node.js / Express** · **React / Vite**) pour gérer une école : utilisateurs, étudiants, formateurs, formations, inscriptions, notes et statistiques.
+
+**Dépôt Git** : https://github.com/Emma-cpu-ops/Projet_mongodb_bdd.git
 
 ---
 
 ## Prérequis
 
-- **Node.js** (v18+ recommandé, testé avec v20)
-- **npm**
-- **MongoDB Community Server** (`mongod` en local sur le port `27017`)
-- **`mongosh`** (shell MongoDB) pour exécuter les scripts de la partie Base de données
+- **Node.js** (v18+ recommandé, testé avec v20) et **npm**
+- **MongoDB Community Server** (local sur le port `27017`)
+- **`mongosh`** (shell MongoDB)
 
 ---
 
-## Installation et peuplement de la base (Étudiant 1)
+## Installation et lancement complet
 
-1. Créer les collections, validateurs `$jsonSchema`, index et peupler la base `ecole_formation` :
-   ```bash
-   cd db
-   ./run_all.sh
-   ```
-   *(Exécute `01_schema_indexes.js`, `02_seed.js` et `06_verification.js` : 100 étudiants, 20 formateurs, 30 formations, 250 inscriptions, 121 comptes).*
-
-2. Comptes de démonstration créés par le seed :
-   - **Admin** : `admin@ecole.fr` / `Admin123!`
-   - **Formateur** : `lucas.bernard.f1@ecole.fr` / `Formateur123!`
-   - **Étudiant** : `sarah.guerin.e1@etu.ecole.fr` / `Etudiant123!`
-
----
-
-## Installation et lancement du Backend (Étudiant 2)
-
-1. Revenir à la racine du projet et installer les dépendances :
-   ```bash
-   npm install
-   ```
-
-2. Créer le fichier `.env` à partir de `.env.example` :
-   ```bash
-   cp .env.example .env
-   ```
-
-3. Démarrer le serveur :
-   - **Mode développement** :
-     ```bash
-     npm run dev
-     ```
-   - **Mode production** :
-     ```bash
-     npm start
-     ```
-
-Le serveur démarre par défaut sur `http://localhost:3000`.
-
----
-
-## Tests automatisés
-
-Les tests couvrent la sécurité (anti-XSS, anti-injection NoSQL, validation), l'authentification JWT/RBAC et les règles de gestion métier :
-
+### 1. Base de données MongoDB (`db/` — Étudiant 1)
 ```bash
-npm test
+cd db
+bash run_all.sh
 ```
+Crée la base `ecole_formation` (5 collections, validateurs `$jsonSchema`, index) et insère **100 étudiants**, **20 formateurs**, **30 formations**, **250 inscriptions** et **121 comptes utilisateurs**, puis lance `06_verification.js`.
+
+### 2. Backend Express (`src/`, `server.js` — Étudiant 2)
+Dans un premier terminal, à la racine du projet :
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+Le serveur API démarre sur `http://localhost:3000`.
+
+### 3. Frontend React + Vite (`frontend/` — Étudiant 3)
+Dans un second terminal :
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+L'interface démarre sur `http://localhost:5173` (proxy automatique `/api` → `http://localhost:3000`).
 
 ---
 
-## Architecture du projet
+## Comptes de démonstration
 
-```text
-├── server.js                  # Point d'entrée (connexion MongoDB + serveur HTTP)
-├── db/                        # Scripts MongoDB (schéma, index, seed, agrégations)
-├── src/
-│   ├── app.js                 # Configuration Express (Helmet, CORS, RateLimit, routes)
-│   ├── config/                # Variables d'environnement, connexion DB, constantes
-│   ├── middlewares/           # Auth JWT, RBAC (rôles), sanitization NoSQL, erreurs
-│   ├── services/              # Logique métier et règles de gestion
-│   ├── controllers/           # Contrôleurs HTTP
-│   ├── routes/                # Définition des routes API (/api/...)
-│   └── utils/                 # AppError, escapeHtml (XSS), validateurs
-└── tests/                     # Tests unitaires et d'intégration (node --test)
-```
-
----
-
-## Endpoints API principaux (`/api`)
-
-| Ressource | Endpoints | Accès |
+| Rôle | Email | Mot de passe |
 | :--- | :--- | :--- |
-| **Santé** | `GET /api/health` | Public |
-| **Auth** | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `PUT /api/auth/password` | Public / Connecté |
-| **Utilisateurs** | `GET / POST / PATCH /:id / DELETE /:id` sur `/api/users` | `admin` |
-| **Étudiants** | `GET /api/etudiants`, `GET /:id`, `POST / PUT / DELETE` | `admin` (lecture `formateur` / soi-même pour `etudiant`) |
-| **Formateurs** | `GET /api/formateurs`, `GET /:id`, `POST / PUT / DELETE` | Connecté / `admin` pour écriture |
-| **Formations** | `GET /api/formations`, `GET /:id`, `POST / PUT / DELETE` | Connecté / `admin` pour écriture |
-| **Inscriptions** | `GET /api/inscriptions`, `POST /`, `PATCH /:id/annuler`, `PATCH /:id/note`, `GET /etudiants/:etudiantId/moyenne` | Selon rôle & propriété |
+| **Administrateur** | `admin@ecole.fr` | `Admin123!` |
+| **Formateur** | `lucas.bernard.f1@ecole.fr` | `Formateur123!` |
+| **Étudiant** | `sarah.guerin.e1@etu.ecole.fr` | `Etudiant123!` |
+
+*(Tous les formateurs `...f1` à `...f20@ecole.fr` utilisent `Formateur123!`, tous les étudiants `...e1` à `...e100@etu.ecole.fr` utilisent `Etudiant123!`.)*
+
+---
+
+## Tests et vérifications
+
+- **Tests backend (unitaires & intégration)** : `npm test`
+- **Build frontend** : `npm --prefix frontend run build`
+- **Contrôle d'intégrité MongoDB** : `mongosh --file db/06_verification.js`
+- **Benchmark index (`COLLSCAN` vs `IXSCAN`)** : `mongosh --file db/05_index_performance.js`
+
+---
+
+## Livrables et documentation (`docs/`)
+
+- `docs/Livrables_Diagrammes.md` — Diagramme des cas d'utilisation, modèle de données MongoDB (`erDiagram`) et comptes de démonstration.
+- `docs/Rapport_Technique_Master1_MongoDB.md` — Rapport technique complet couvrant les 12 sections demandées par le cahier des charges.
+- `docs/Presentation_Soutenance.html` — Support de présentation interactif pour la soutenance (navigation au clavier `←` / `→`, imprimable en PDF).
+- `docs/Partie_Etudiant1_Modelisation_Rapport_Soutenance.md` — Note détaillée de modélisation et performances MongoDB.

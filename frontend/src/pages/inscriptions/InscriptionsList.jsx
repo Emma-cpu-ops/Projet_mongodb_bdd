@@ -5,6 +5,7 @@ import { useApi, useDebounce } from '../../hooks/useApi';
 import { useToast } from '../../context/ToastContext';
 import { ConfirmModal, EmptyState, ErrorAlert, Loader, NoteBadge, PageHeader, Pagination, StatusBadge } from '../../components/ui';
 import { formatDate, fullName } from '../../utils/format';
+import { exportToCsv, exportToPdf } from '../../utils/export';
 
 export default function InscriptionsList() {
   const toast = useToast();
@@ -40,10 +41,33 @@ export default function InscriptionsList() {
     }
   };
 
+  const handleExportCsv = async () => {
+    try {
+      const res = await inscriptionService.list({ search: q, formation, statut, page: 1, limit: 1000 });
+      exportToCsv('inscriptions', [
+        { label: 'Étudiant', value: (r) => fullName(r.etudiant) },
+        { label: 'Email', value: (r) => r.etudiant?.email || '' },
+        { label: 'Formation', value: (r) => r.formation?.titre || '' },
+        { label: 'Date inscription', value: (r) => formatDate(r.dateInscription) },
+        { label: 'Statut', value: (r) => r.statut },
+        { label: 'Note', value: (r) => (r.note ?? '') },
+      ], res.data);
+      toast.success('Export CSV généré.');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
   return (
     <>
       <PageHeader title="Inscriptions" subtitle="Suivi des inscriptions aux formations" icon="card-checklist">
-        <Link to="/inscriptions/nouvelle" className="btn btn-primary"><i className="bi bi-plus-lg me-1" />Inscrire un étudiant</Link>
+        <button type="button" className="btn btn-outline-secondary btn-sm" onClick={handleExportCsv}>
+          <i className="bi bi-file-earmark-spreadsheet me-1" />CSV
+        </button>
+        <button type="button" className="btn btn-outline-secondary btn-sm" onClick={exportToPdf}>
+          <i className="bi bi-printer me-1" />PDF
+        </button>
+        <Link to="/inscriptions/nouvelle" className="btn btn-primary btn-sm"><i className="bi bi-plus-lg me-1" />Inscrire</Link>
       </PageHeader>
 
       <div className="card border-0 shadow-sm">
