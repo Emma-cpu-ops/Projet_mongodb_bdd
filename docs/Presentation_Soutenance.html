@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soutenance Master 1 — École+ · IRIS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --iris: #f5b301;
+      --iris-soft: #fff8e1;
+      --ink: #161618;
+      --muted: #666870;
+      --line: #e9e9ec;
+      --bg: #efeff1;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+    .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px 24px 12px; }
+    .slide {
+      display: none;
+      width: min(1160px, 100%);
+      aspect-ratio: 16 / 9;
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(22, 22, 24, 0.12);
+      position: relative;
+    }
+    .slide.active { display: flex; }
+    .logo-corner { position: absolute; top: 24px; left: 34px; height: 36px; border-radius: 6px; z-index: 5; }
+    .page-num { position: absolute; bottom: 20px; right: 34px; font-size: 13px; font-weight: 600; color: var(--muted); z-index: 5; font-variant-numeric: tabular-nums; }
+    .page-num.light { color: rgba(255,255,255,0.78); }
+
+    .split { flex-direction: row; }
+    .split-media { width: 46%; position: relative; overflow: hidden; background: var(--ink); }
+    .split-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .split-content { width: 54%; padding: 62px 54px 44px; display: flex; flex-direction: column; justify-content: center; }
+
+    .full-photo { flex-direction: column; justify-content: flex-end; background: var(--ink); }
+    .full-photo img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .full-photo::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(22,22,24,0.9) 0%, rgba(22,22,24,0.38) 55%, rgba(22,22,24,0.2) 100%);
+    }
+    .full-photo-inner { position: relative; z-index: 2; padding: 52px 62px; color: #fff; }
+    .pad { flex-direction: column; justify-content: center; padding: 66px 64px 44px; width: 100%; }
+
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin-bottom: 12px; }
+    .eyebrow::before { content: ''; width: 22px; height: 4px; background: var(--iris); border-radius: 2px; }
+    .eyebrow.light { color: var(--iris); }
+    h1 { font-size: 54px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.04; margin-bottom: 14px; }
+    h2 { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 20px; }
+    .sub { font-size: 18px; line-height: 1.48; color: var(--muted); max-width: 580px; }
+    .sub.light { color: rgba(255,255,255,0.84); }
+
+    .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 16px; }
+    .stat { border-top: 4px solid var(--iris); padding-top: 14px; }
+    .stat-num { font-size: 48px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+    .stat-lbl { font-size: 13.5px; color: var(--muted); font-weight: 500; }
+
+    .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 10px; }
+    .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 10px; }
+    .tile { background: #f7f7f8; border-radius: 12px; padding: 22px 24px; border: 1px solid var(--line); }
+    .tile.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .tile.iris { background: var(--iris-soft); border-color: #f9d976; }
+    .tile h3 { font-size: 18px; font-weight: 700; margin-bottom: 7px; letter-spacing: -0.02em; }
+    .tile p, .tile li { font-size: 14px; color: var(--muted); line-height: 1.45; }
+    .tile.dark p, .tile.dark li { color: #b8bac2; }
+    .chip { display: inline-block; padding: 4px 10px; border-radius: 6px; background: var(--iris); color: var(--ink); font-size: 11.5px; font-weight: 700; margin-bottom: 10px; }
+    .chip.dark { background: var(--ink); color: #fff; }
+
+    .team-row { display: flex; gap: 28px; margin-top: 28px; flex-wrap: wrap; }
+    .member { border-left: 3px solid var(--iris); padding-left: 14px; }
+    .member strong { display: block; font-size: 15.5px; color: #fff; }
+    .member span { font-size: 13px; color: rgba(255,255,255,0.75); }
+
+    .sec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 10px; }
+    .sec-item { padding: 18px 20px; border-radius: 10px; border: 1px solid var(--line); background: #fafafa; }
+    .sec-item strong { display: block; font-size: 15.5px; margin-bottom: 5px; }
+    .sec-item span { font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+
+    .diagram-frame {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      background: #fafafa; border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px; overflow: hidden; margin-top: 6px;
+    }
+    .diagram-frame img { max-width: 100%; max-height: 410px; object-fit: contain; border-radius: 6px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: #fafafa; font-weight: 700; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86em; background: #f3f4f6; padding: 2px 6px; border-radius: 4px; color: var(--ink); }
+
+    .branches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 16px; }
+    .branch-card { background: #fafafa; border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 10px; padding: 16px 14px; }
+    .branch-card.main { border-top-color: #059669; }
+    .branch-card.mix { border-top-color: var(--iris); background: var(--iris-soft); }
+    .branch-card code { display: inline-block; font-weight: 700; font-size: 11.5px; margin-bottom: 8px; background: #fff; border: 1px solid var(--line); }
+    .branch-card strong { display: block; font-size: 13px; margin-bottom: 4px; }
+    .branch-card span { font-size: 12px; color: var(--muted); line-height: 1.35; display: block; }
+
+    .controls { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 24px 18px; }
+    .progress { width: 220px; height: 4px; background: #d9d9de; border-radius: 999px; overflow: hidden; }
+    .progress > div { height: 100%; background: var(--ink); transition: width 0.25s ease; }
+    button { background: var(--white); border: 1px solid #d5d5da; border-radius: 8px; padding: 8px 16px; font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
+    button.go { background: var(--ink); color: #fff; border-color: var(--ink); }
+    @media print {
+      body { background: #fff; }
+      .controls { display: none; }
+      .stage { display: block; padding: 0; }
+      .slide { display: flex !important; width: 100%; border-radius: 0; box-shadow: none; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <!-- 1. Couverture -->
+    <section class="slide full-photo active">
+      <img class="logo-corner" src="assets/logo-ecole.png" alt="IRIS" style="height:50px" />
+      <img class="bg" src="../frontend/public/login-campus.jpg" alt="Campus" />
+      <div class="full-photo-inner">
+        <div class="eyebrow light">Soutenance Master 1 · MongoDB · 30 min</div>
+        <h1>École+</h1>
+        <p class="sub light">Plateforme web de gestion des formations, inscriptions et évaluations.</p>
+        <div class="team-row">
+          <div class="member"><strong>Dibe TIKPENTIYENA</strong><span>Étudiant 1 · Base MongoDB &amp; performances</span></div>
+          <div class="member"><strong>Grâce Ange Emmanuelle Aka</strong><span>Étudiant 2 · Backend Express, Auth &amp; sécurité</span></div>
+          <div class="member"><strong>Dhan-fred MBASSI-OKOGNA</strong><span>Étudiant 3 · Frontend React, stats &amp; bonus</span></div>
+        </div>
+      </div>
+      <div class="page-num light">1 / 12</div>
+    </section>
+
+    <!-- 2. Contexte & Besoins -->
+    <section class="slide pad">
+      <img class="logo-corner" src="assets/logo-ecole.png" alt="IRIS" />
+      <div class="eyebrow">01 · Contexte &amp; Besoins</div>
+      <h2>Un espace adapté à chaque rôle.</h2>
+      <div class="cols-3">
+        <div class="tile dark"><span class="chip">Admin</span><h3>Pilotage complet</h3><p>Comptes, étudiants, formateurs, formations, inscriptions et statistiques globales.</p></div>
+        <div class="tile"><span class="chip dark">Formateur</span><h3>Suivi pédagogique</h3><p>Ses formations, liste des inscrits et saisie des notes entre 0 et 20.</p></div>
+        <div class="tile iris"><span class="chip dark">Étudiant</span><h3>Parcours personnel</h3><p>Catalogue filtrable, calendrier, inscription, notes et moyenne confidentielles.</p></div>
+      </div>
+      <div class="page-num">2 / 12</div>
+    </section>
+
+    <!-- 3. DCU réel de Dibe -->
+    <section class="slide pad">
+      <img class="logo-corner" src="assets/logo-ecole.png" alt="IRIS" />
+      <div class="eyebrow">02 · Analyse fonctionnelle</div>
+      <h2>Diagramme des cas d'utilisation.</h2>
+      <div class="diagram-frame">
+        <img src="cas_utilisation.png" alt="Diagramme des cas d'utilisation" />
+      </div>
+      <div class="page-num">3 / 12</div>
+    </section>
+
+    <!-- 4. Architecture -->
+    <section class="slide split">
+      <img class="logo-corner" src="assets/logo-ecole.png" alt="IRIS" />
+      <div class="split-content">
+        <div class="eyebrow">03 · Architecture</div>
+        <h2>Full-Stack JavaScript.</h2>
+        <div style="display:grid;gap:14px">
+          <div class="tile"><h3>React + Vite <span style="color:var(--muted);font-weight:500">:5173</span></h3><p>Sidebar claire, Chart.js, calendrier &amp; proxy <code>/api</code>.</p></div>
+          <div class="tile dark"><h3>Node.js + Express <span style="color:var(--iris);font-weight:500">:3000</span></h3><p>Driver natif <code>mongodb</code> v6, JWT, RBAC &amp; règles métier.</p></div>
+          <div class="tile iris"><h3>MongoDB <span style="color:#666;font-weight:500">:27017</span></h3><p>Base <code>ecole_formation</code>, <code>$jsonSchema</code> &amp; index.</p></div>
+        </div>
+      </div>
+      <div class="split-media"><img src="assets/slide-desk.jpg" alt="Bureau" /></div>
+      <div class="page-num light">4 / 12</div>
+    </section>
+
+    <!-- 5. Modèle de données réel de Dibe -->
+    <section class="slide pad">
+      <img class="logo-corner" src="assets/logo-ecole.png" alt="IRIS" />
+      <div class="eyebrow">04 · Dibe TIKPENTIYENA · Modélisation MongoDB</div>
+      <h2>Modèle de données (<code>ecole_formation</code>).</h2>
+      <div class="diagram-frame">
+        <img src="modele_donnees.png" alt="Modèle de données MongoDB" />
+      </div>
+      <div class="page-num">5 / 12</div>
+    </section>
+
+    <!-- 6. Volumes & Peuplement -->
+    <section class="slide pad">
+      <img class="logo-corner" src="assets/logo-ecole.png" alt="IRIS" />
+      <div class="eyebrow">05 · Base de données · Scripts db/</div>
+      <h2>Peuplement automatique &amp; reproductible.</h2>
+      <div class="stats-4">
+        <div class="stat"><div class="stat-num">100</div><div class="stat-lbl">Étudiants (L1–M2)</div></div>
+        <div class="stat"><div class="stat-num">20</div><div class="stat-lbl">Formateurs</div></div>
+        <div class="stat"><div class="stat-num">30</div><div class="stat-lbl">Formations · 8 cat.</div></div>
+        <div class="stat"><div class="stat-num">250</div><div class="stat-lbl">Inscriptions · 121 comptes</div></div>
+      </div>
+      <div class="cols-2" style="margin-top:32px">
+        <div class="tile"><h3>Scripts clés</h3><p><code>db/01_schema_indexes.js</code> · <code>db/02_seed.js</code> · <code>db/06_verification.js</code> · lanceur <code>db/run_all.sh</code>.</p></div>
+        <div class="tile iris"><h3>Intégrité garantie</h3><p>Validateurs <code>$jsonSchema</code>, index uniques, dénormalisation contrôlée <code>nbInscrits</code>.</p></div>
+      </div>
+      <div class="page-num">6 / 12</div>
+    </section>
+
+    <!-- 7. Backend & Sécurité -->
+    <section class="slide pad">
+      <img class="logo-corner" src="assets/logo-ecole.png" alt="IRIS" />
+      <div class="eyebrow">06 · Grâce Ange Emmanuelle Aka · Backend &amp; Sécurité</div>
+      <h2>Sécurisé à chaque couche.</h2>
+      <div class="sec-grid">
+        <div class="sec-item"><strong>bcrypt (coût 12)</strong><span>Mots de passe hachés, jamais renvoyés en API.</span></div>
+        <div class="sec-item"><strong>JWT + cookie httpOnly</strong><span>Sessions signées, expiration 24h &amp; Bearer.</span></div>
+        <div class="sec-item"><strong>Anti-injection NoSQL</strong><span>Filtrage global <code>$</code> / <code>.</code> + validation <code>ObjectId</code>.</span></div>
+        <div class="sec-item"><strong>Anti-XSS</strong><span><code>escapeHtml()</code> (équiv. <code>htmlspecialchars()</code>) + Helmet.</span></div>
+        <div class="sec-item"><strong>RBAC strict</strong><span>Rôles + contrôle propriétaire par <code>refId</code>.</span></div>
+        <div class="sec-item"><strong>Rate Limit &amp; 100kb</strong><span>20 req/15min sur auth, protection DoS.</span></div>
+      </div>
+      <div class="page-num">7 / 12</div>
+    </section>
+
+    <!-- 8. Frontend & 4 Bonus -->
+    <section class="slide pad">
+      <img class="logo-corner" src="assets/logo-ecole.png" alt="IRIS" />
+      <div class="eyebrow">07 · Dhan-fred MBASSI-OKOGNA · Interface &amp; Bonus</div>
+      <h2>Une interface soignée + 4 bonus.</h2>
+      <div class="stats-4">
+        <div class="tile"><span class="chip">Bonus 1</span><h3>Export CSV</h3><p>Étudiants, inscriptions &amp; notes compatibles Excel (UTF-8).</p></div>
+        <div class="tile"><span class="chip">Bonus 2</span><h3>Export PDF</h3><p>Relevés de notes et listes prêts à imprimer.</p></div>
+        <div class="tile"><span class="chip">Bonus 3</span><h3>Calendrier</h3><p>Vue mensuelle interactive (<code>/calendrier</code>).</p></div>
+        <div class="tile"><span class="chip">Bonus 4</span><h3>Notifications</h3><p>Cloche en direct selon le rôle connecté.</p></div>
+      </div>
+      <div class="page-num">8 / 12</div>
+    </section>
+
+    <!-- 9. Agrégations & Index (VRAIS chiffres) -->
+    <section class="slide pad">
+      <img class="logo-corner" src="assets/logo-ecole.png" alt="IRIS" />
+      <div class="eyebrow">08 · Performances · explain("executionStats")</div>
+      <h2>COLLSCAN vs IXSCAN : preuves mesurées.</h2>
+      <table>
+        <thead><tr><th>Test sur 100 000 documents (<code>05_index_performance.js</code>)</th><th>Plan</th><th>Docs examinés</th><th>Temps</th></tr></thead>
+        <tbody>
+          <tr><td>Recherche par <code>etudiantId</code> — SANS index</td><td><code>COLLSCAN</code></td><td>100 000</td><td><strong>22 ms</strong></td></tr>
+          <tr><td>Recherche par <code>etudiantId</code> — AVEC index</td><td><code>IXSCAN</code></td><td><strong>20</strong></td><td><strong>2 ms (×11)</strong></td></tr>
+          <tr><td><code>categorie</code> + prix — index simple <code>{categorie}</code></td><td><code>IXSCAN</code></td><td>16 666</td><td>12 ms</td></tr>
+          <tr><td><code>categorie</code> + prix — index composé <code>{categorie, prix}</code></td><td><code>IXSCAN</code></td><td><strong>605</strong></td><td><strong>2 ms (×6)</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="tile" style="margin-top:18px"><strong>Pipelines implémentés (<code>04_aggregations.js</code>)</strong> : <code>$match</code>, <code>$group</code>, <code>$project</code>, <code>$sort</code>, <code>$limit</code>, <code>$lookup</code>, <code>$unwind</code> — Top 5 formations, Top 5 étudiants, catégories, moyennes.</div>
+      <div class="page-num">9 / 12</div>
+    </section>
+
+    <!-- 10. Les 5 branches Git -->
+    <section class="slide pad">
+      <img class="logo-corner" src="assets/logo-ecole.png" alt="IRIS" />
+      <div class="eyebrow">09 · Travail d'équipe · GitHub</div>
+      <h2>5 branches pour un travail structuré.</h2>
+      <div class="branches">
+        <div class="branch-card main"><code>main</code><strong>Équipe</strong><span>Branche principale de référence.</span></div>
+        <div class="branch-card"><code>feature/db-mongodb</code><strong>Dibe TIKPENTIYENA</strong><span>Scripts MongoDB, DCU, modèle de données.</span></div>
+        <div class="branch-card"><code>dev</code><strong>Grâce Ange Emmanuelle Aka</strong><span>Backend Express, Auth JWT, RBAC &amp; sécurité.</span></div>
+        <div class="branch-card"><code>feature/frontend</code><strong>Dhan-fred MBASSI-OKOGNA</strong><span>Interface React + Vite &amp; tableaux de bord.</span></div>
+        <div class="branch-card mix"><code>mix-test</code><strong>Intégration finale</strong><span>Fusion des 3 parties + bonus + livrables.</span></div>
+      </div>
+      <div class="stats-4" style="margin-top:26px">
+        <div class="stat"><div class="stat-num">18/18</div><div class="stat-lbl">Vérifications MongoDB</div></div>
+        <div class="stat"><div class="stat-num">9/9</div><div class="stat-lbl">Tests backend</div></div>
+        <div class="stat"><div class="stat-num">78</div><div class="stat-lbl">Modules Vite compilés</div></div>
+        <div class="stat"><div class="stat-num">100%</div><div class="stat-lbl">Règles de gestion</div></div>
+      </div>
+      <div class="page-num">10 / 12</div>
+    </section>
+
+    <!-- 11. Scénario de démo 15 min -->
+    <section class="slide pad">
+      <img class="logo-corner" src="assets/logo-ecole.png" alt="IRIS" />
+      <div class="eyebrow">10 · Démonstration en direct (15 min)</div>
+      <h2>Parcours des 3 rôles devant le jury.</h2>
+      <table>
+        <thead><tr><th>Étape</th><th>Compte de démonstration</th><th>Points démontrés</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Admin</strong></td><td><code>admin@ecole.fr</code> · <code>Admin123!</code></td><td>Dashboard, calendrier, exports CSV/PDF, cloche notifications, suppression bloquée si inscrits</td></tr>
+          <tr><td><strong>2. Formateur</strong></td><td><code>lucas.bernard.f1@ecole.fr</code> · <code>Formateur123!</code></td><td>Ses formations, inscrits, saisie note <code>[0..20]</code> et refus hors bornes</td></tr>
+          <tr><td><strong>3. Étudiant</strong></td><td><code>sarah.guerin.e1@etu.ecole.fr</code> · <code>Etudiant123!</code></td><td>Catalogue, inscription, blocage doublon, annulation, relevé PDF &amp; moyenne</td></tr>
+          <tr><td><strong>4. MongoDB</strong></td><td><code>mongosh</code></td><td><code>05_index_performance.js</code> ou requête en direct demandée par le jury</td></tr>
+        </tbody>
+      </table>
+      <div class="page-num">11 / 12</div>
+    </section>
+
+    <!-- 12. Fin -->
+    <section class="slide full-photo">
+      <img class="logo-corner" src="assets/logo-ecole.png" alt="IRIS" style="height:48px" />
+      <img class="bg" src="assets/slide-team.jpg" alt="Équipe" />
+      <div class="full-photo-inner">
+        <div class="eyebrow light">Conclusion &amp; Questions</div>
+        <h1>Des questions ?</h1>
+        <p class="sub light">Perspectives : endpoints <code>/api/stats</code>, Docker Compose, emails automatiques &amp; CI GitHub Actions.<br>github.com/Emma-cpu-ops/Projet_mongodb_bdd</p>
+      </div>
+      <div class="page-num light">12 / 12</div>
+    </section>
+  </main>
+
+  <div class="controls">
+    <button type="button" id="prev">←</button>
+    <div class="progress"><div id="bar" style="width:8.33%"></div></div>
+    <button type="button" id="next" class="go">→</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const bar = document.getElementById('bar');
+    let i = 0;
+    const go = (n) => {
+      i = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, k) => s.classList.toggle('active', k === i));
+      bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    };
+    document.getElementById('prev').onclick = () => go(i - 1);
+    document.getElementById('next').onclick = () => go(i + 1);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(i + 1); }
+      if (e.key === 'ArrowLeft') go(i - 1);
+    });
+  </script>
+</body>
+</html>
